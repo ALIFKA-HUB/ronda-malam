@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Ronda Malam! — 16-Bit Pixel Arena Survivor</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%230d1021'/%3E%3Crect x='2' y='1' width='4' height='1' fill='%236e4c30'/%3E%3Crect x='1' y='2' width='6' height='4' fill='%236e4c30'/%3E%3Crect x='2' y='2' width='4' height='4' fill='%23f4a261'/%3E%3Crect x='3' y='3' width='2' height='2' fill='%23ffd166'/%3E%3Crect x='2' y='6' width='4' height='1' fill='%236e4c30'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main id="app">
+      <div id="game-stage" aria-label="Arena Ronda Malam">
+        <canvas id="game-canvas" width="320" height="180"></canvas>
+        <div id="joystick-layer" aria-hidden="true">
+          <div id="joystick-base" class="joystick-base hidden">
+            <div id="joystick-thumb" class="joystick-thumb"></div>
+          </div>
+        </div>
+        <div id="ui-layer"></div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
