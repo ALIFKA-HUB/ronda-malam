@@ -1,4 +1,5 @@
 export const PALETTE = {
+  // ===== 18 ORIGINAL NIGHT KAMPUNG PALETTE COLORS (100% BACKWARDS-COMPATIBLE) =====
   midnightInk: '#0d1021',
   deepGrass: '#172a24',
   grassAccent: '#1f3b31',
@@ -17,9 +18,26 @@ export const PALETTE = {
   panelDark: '#161a30',
   panelBorder: '#c8d3f5',
   textCrisp: '#ffffff',
+
+  // ===== 14 HI-BIT HUE-SHIFTED EXPANSION COLORS (32-COLOR OFFICIAL PALETTE) =====
+  deepVoid: '#070914',
+  mossShadow: '#10201c',
+  foliageLight: '#2c5443',
+  mudShadow: '#2a1e18',
+  warmDirt: '#523929',
+  bambooLight: '#8f633e',
+  terracotta: '#a63a2b',
+  emberOrange: '#ff9f1c',
+  paleLantern: '#fff3b0',
+  puddleBlue: '#243d4d',
+  stoneGray: '#8b9bb4',
+  spiritPurple: '#2e2242',
+  crimsonShade: '#9e1c2b',
+  hansipShade: '#257038',
 } as const;
 
 export const PALETTE_CHAR_MAP: Record<string, string> = {
+  // Original 18
   K: PALETTE.midnightInk,
   g: PALETTE.deepGrass,
   a: PALETTE.grassAccent,
@@ -38,4 +56,20 @@ export const PALETTE_CHAR_MAP: Record<string, string> = {
   P: PALETTE.panelDark,
   L: PALETTE.panelBorder,
   F: PALETTE.textCrisp,
+
+  // Expansion 14
+  m: PALETTE.deepVoid,
+  n: PALETTE.mossShadow,
+  l: PALETTE.foliageLight,
+  b: PALETTE.mudShadow,
+  u: PALETTE.warmDirt,
+  t: PALETTE.bambooLight,
+  e: PALETTE.terracotta,
+  h: PALETTE.emberOrange,
+  c: PALETTE.paleLantern,
+  q: PALETTE.puddleBlue,
+  s: PALETTE.stoneGray,
+  p: PALETTE.spiritPurple,
+  r: PALETTE.crimsonShade,
+  x: PALETTE.hansipShade,
 };

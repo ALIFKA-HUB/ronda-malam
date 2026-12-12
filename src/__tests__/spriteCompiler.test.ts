@@ -65,18 +65,52 @@ function createMockCanvasFactory(): {
 }
 
 describe('spriteCompiler & pixel matrices', () => {
-  it('defines the exact 18-color 16-Bit Night Kampung Palette', () => {
-    expect(Object.keys(PALETTE)).toHaveLength(18);
-    expect(Object.keys(PALETTE_CHAR_MAP)).toHaveLength(18);
+  it('defines the exact 32-color Hi-Bit Night Kampung Palette (18 original + 14 expansion)', () => {
+    expect(Object.keys(PALETTE)).toHaveLength(32);
+    expect(Object.keys(PALETTE_CHAR_MAP)).toHaveLength(32);
+
+    // Original 18 (100% backwards-compatible)
     expect(PALETTE.midnightInk).toBe('#0d1021');
     expect(PALETTE.deepGrass).toBe('#172a24');
     expect(PALETTE.lanternGlow).toBe('#ffd166');
     expect(PALETTE.dangerRed).toBe('#e63946');
     expect(PALETTE.spiritCyan).toBe('#5ce1e6');
     expect(PALETTE.textCrisp).toBe('#ffffff');
+
+    // 14 new hue-shifted expansion colors
+    expect(PALETTE.deepVoid).toBe('#070914');
+    expect(PALETTE.mossShadow).toBe('#10201c');
+    expect(PALETTE.foliageLight).toBe('#2c5443');
+    expect(PALETTE.mudShadow).toBe('#2a1e18');
+    expect(PALETTE.warmDirt).toBe('#523929');
+    expect(PALETTE.bambooLight).toBe('#8f633e');
+    expect(PALETTE.terracotta).toBe('#a63a2b');
+    expect(PALETTE.emberOrange).toBe('#ff9f1c');
+    expect(PALETTE.paleLantern).toBe('#fff3b0');
+    expect(PALETTE.puddleBlue).toBe('#243d4d');
+    expect(PALETTE.stoneGray).toBe('#8b9bb4');
+    expect(PALETTE.spiritPurple).toBe('#2e2242');
+    expect(PALETTE.crimsonShade).toBe('#9e1c2b');
+    expect(PALETTE.hansipShade).toBe('#257038');
+
+    // Exact char code mappings for new expansion colors
+    expect(PALETTE_CHAR_MAP.m).toBe('#070914');
+    expect(PALETTE_CHAR_MAP.n).toBe('#10201c');
+    expect(PALETTE_CHAR_MAP.l).toBe('#2c5443');
+    expect(PALETTE_CHAR_MAP.b).toBe('#2a1e18');
+    expect(PALETTE_CHAR_MAP.u).toBe('#523929');
+    expect(PALETTE_CHAR_MAP.t).toBe('#8f633e');
+    expect(PALETTE_CHAR_MAP.e).toBe('#a63a2b');
+    expect(PALETTE_CHAR_MAP.h).toBe('#ff9f1c');
+    expect(PALETTE_CHAR_MAP.c).toBe('#fff3b0');
+    expect(PALETTE_CHAR_MAP.q).toBe('#243d4d');
+    expect(PALETTE_CHAR_MAP.s).toBe('#8b9bb4');
+    expect(PALETTE_CHAR_MAP.p).toBe('#2e2242');
+    expect(PALETTE_CHAR_MAP.r).toBe('#9e1c2b');
+    expect(PALETTE_CHAR_MAP.x).toBe('#257038');
   });
 
-  it('validates every sprite matrix, icon matrix, and 5x7 font glyph has exact dimensions and valid palette chars', () => {
+  it('validates all 19 sprite matrices (including banana_tree & soul_wisp), 11 icons, and 5x7 font glyphs', () => {
     const expectedSpriteKeys: SpriteKey[] = [
       'hansip',
       'jamu',
@@ -95,11 +129,21 @@ describe('spriteCompiler & pixel matrices', () => {
       'gem_gold',
       'peti_ronda',
       'obor_torch',
+      'banana_tree',
+      'soul_wisp',
     ];
-    expect(Object.keys(SPRITE_DEFS)).toHaveLength(17);
+    expect(Object.keys(SPRITE_DEFS)).toHaveLength(19);
     for (const key of expectedSpriteKeys) {
       expect(SPRITE_DEFS[key]).toBeDefined();
     }
+
+    expect(SPRITE_DEFS.banana_tree.width).toBe(24);
+    expect(SPRITE_DEFS.banana_tree.height).toBe(24);
+    expect(SPRITE_DEFS.soul_wisp.width).toBe(8);
+    expect(SPRITE_DEFS.soul_wisp.height).toBe(8);
+
+    const expansionChars = new Set(['m', 'n', 'l', 'b', 'u', 't', 'e', 'h', 'c', 'q', 's', 'p', 'r', 'x']);
+    let usesExpansionPalette = false;
 
     for (const [key, def] of Object.entries(SPRITE_DEFS)) {
       expect(def.frames).toHaveLength(2);
@@ -107,8 +151,14 @@ describe('spriteCompiler & pixel matrices', () => {
         expect(() =>
           validateSpriteMatrix(`${key}[${f}]`, def.frames[f], def.width, def.height),
         ).not.toThrow();
+        for (const row of def.frames[f]) {
+          for (const ch of row) {
+            if (expansionChars.has(ch)) usesExpansionPalette = true;
+          }
+        }
       }
     }
+    expect(usesExpansionPalette).toBe(true);
 
     expect(Object.keys(ICON_SPRITES)).toHaveLength(11);
     for (const [iconId, rows] of Object.entries(ICON_SPRITES)) {
@@ -155,6 +205,18 @@ describe('spriteCompiler & pixel matrices', () => {
     expect(atlas.sprites.pocong_merah.height).toBe(20);
     expect(atlas.sprites.genderuwo.width).toBe(32);
     expect(atlas.sprites.genderuwo.height).toBe(32);
+    expect(atlas.sprites.banana_tree.width).toBe(24);
+    expect(atlas.sprites.banana_tree.height).toBe(24);
+    expect(atlas.sprites.banana_tree.frames).toHaveLength(2);
+    expect(atlas.sprites.banana_tree.flipped).toHaveLength(2);
+    expect(atlas.sprites.banana_tree.flash).toHaveLength(2);
+    expect(atlas.sprites.banana_tree.flashFlipped).toHaveLength(2);
+    expect(atlas.sprites.soul_wisp.width).toBe(8);
+    expect(atlas.sprites.soul_wisp.height).toBe(8);
+    expect(atlas.sprites.soul_wisp.frames).toHaveLength(2);
+    expect(atlas.sprites.soul_wisp.flipped).toHaveLength(2);
+    expect(atlas.sprites.soul_wisp.flash).toHaveLength(2);
+    expect(atlas.sprites.soul_wisp.flashFlipped).toHaveLength(2);
 
     // Verify horizontal flip accurately mirrors x -> width - 1 - x (check asymmetric jamu sprite)
     const jamuNormal = bySurface.get(atlas.sprites.jamu.frames[0]);
@@ -218,6 +280,9 @@ function createFullMockCanvas(): {
     strokeStyle: '#000000',
     lineWidth: 1,
     globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    lineCap: 'butt',
+    lineJoin: 'miter',
     get imageSmoothingEnabled() {
       return imageSmoothingEnabled;
     },
@@ -227,6 +292,7 @@ function createFullMockCanvas(): {
     fillRect(x: number, y: number, w: number, h: number) {
       fillRectCalls.push({ x, y, w, h, fillStyle: this.fillStyle });
     },
+    strokeRect() {},
     clearRect() {},
     drawImage(_img: unknown, ...args: number[]) {
       drawImageCalls.push({ args });
@@ -239,6 +305,8 @@ function createFullMockCanvas(): {
     beginPath() {},
     moveTo() {},
     lineTo() {},
+    arc() {},
+    ellipse() {},
     closePath() {},
     fill() {},
     stroke() {},
@@ -618,6 +686,7 @@ describe('CanvasRenderer headless verification', () => {
         ],
         projectiles: [],
         pickups: [],
+        wave: { spawnTimer: 0.5, miniBossSpawned: false, bossSpawned: false, currentPhaseIndex: 0 },
       });
 
       fillRectCalls.length = 0;
@@ -627,7 +696,7 @@ describe('CanvasRenderer headless verification', () => {
       const runs: Array<{ fillStyle: string; rects: MockFillRectCall[] }> = [];
       for (const call of fillRectCalls) {
         if (!call.fillStyle.startsWith('rgba(')) continue;
-        // Skip full-viewport mist/vignette bands
+        // Skip full-viewport darkness/mist/vignette bands and single-pixel particles
         if (call.w >= VIRTUAL_WIDTH) continue;
         const last = runs[runs.length - 1];
         if (last && last.fillStyle === call.fillStyle) {
@@ -638,7 +707,13 @@ describe('CanvasRenderer headless verification', () => {
       }
 
       // Must have rendered lantern glow bands, aura fill, slam telegraph fill, and oval shadows
-      expect(runs.some((r) => r.fillStyle.startsWith('rgba(255, 209, 102,'))).toBe(true);
+      expect(
+        runs.some(
+          (r) =>
+            r.fillStyle.startsWith('rgba(255, 209, 102,') ||
+            r.fillStyle.startsWith('rgba(255, 159, 28,'),
+        ),
+      ).toBe(true);
       expect(runs.some((r) => r.fillStyle.startsWith('rgba(92, 225, 230,'))).toBe(true);
       expect(runs.some((r) => r.fillStyle.startsWith('rgba(230, 57, 70,'))).toBe(true);
       expect(runs.some((r) => r.fillStyle.startsWith('rgba(13, 16, 33, 0.55)'))).toBe(true);
