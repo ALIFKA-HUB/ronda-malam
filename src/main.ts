@@ -23,15 +23,30 @@ function bootstrap(): void {
   const engine = new GameEngine();
   const renderer = new CanvasRenderer(canvasEl, atlas);
   const audio = new ChiptuneEngine({ muted: engine.getSnapshot().save.muted });
+  let hitStopTimer = 0;
 
   const dispatchEvents = (events: readonly GameEvent[]): void => {
     if (events.length === 0) return;
+    for (let i = 0; i < events.length; i += 1) {
+      const ev = events[i];
+      if (ev.type === 'PLAYER_HURT') {
+        hitStopTimer = Math.max(hitStopTimer, 0.035);
+      } else if (
+        ev.type === 'BOSS_SLAM' ||
+        (ev.type === 'ENEMY_KILLED' && ev.kind === 'pocong_merah')
+      ) {
+        hitStopTimer = Math.max(hitStopTimer, 0.045);
+      } else if (ev.type === 'ENEMY_KILLED' && ev.kind === 'genderuwo') {
+        hitStopTimer = Math.max(hitStopTimer, 0.065);
+      }
+    }
     renderer.ingestEvents(events);
     audio.handleEvents(events);
     hud.ingestEvents(events);
   };
 
   const startCurrentRun = (): void => {
+    hitStopTimer = 0;
     audio.unlock();
     renderer.resetEffects();
     const events = engine.startRun();
@@ -48,6 +63,7 @@ function bootstrap(): void {
     onPause: () => engine.pause(),
     onResume: () => engine.resume(),
     onQuitToMenu: () => {
+      hitStopTimer = 0;
       renderer.resetEffects();
       engine.quitToMenu();
     },
@@ -84,6 +100,7 @@ function bootstrap(): void {
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && engine.getSnapshot().status === 'PLAYING') {
+      hitStopTimer = 0;
       engine.pause();
       input.setGameStatus('PAUSED');
     }
@@ -98,8 +115,12 @@ function bootstrap(): void {
     const beforeStatus = engine.getSnapshot().status;
     input.setGameStatus(beforeStatus);
 
-    const events = engine.update(dt, input.getMoveInput());
-    dispatchEvents(events);
+    if (beforeStatus === 'PLAYING' && hitStopTimer > 0) {
+      hitStopTimer = Math.max(0, hitStopTimer - dt);
+    } else {
+      const events = engine.update(dt, input.getMoveInput());
+      dispatchEvents(events);
+    }
 
     const snapshot = engine.getSnapshot();
     input.setGameStatus(snapshot.status);

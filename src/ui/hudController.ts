@@ -89,6 +89,7 @@ export class HudController {
   // Live HUD node refs (diff-patched without innerHTML rebuild during PLAYING)
   private xpFillEl: HTMLElement | null = null;
   private xpLabelEl: HTMLElement | null = null;
+  private hpWrapEl: HTMLElement | null = null;
   private hpLagEl: HTMLElement | null = null;
   private hpFillEl: HTMLElement | null = null;
   private hpTextEl: HTMLElement | null = null;
@@ -106,6 +107,7 @@ export class HudController {
   private lastHudLevel = -1;
   private lastHpPct = -1;
   private lastHpText = '';
+  private lastHpCritical: boolean | null = null;
   private lastClockText = '';
   private lastOvertime: boolean | null = null;
   private lastToastVisible: boolean | null = null;
@@ -181,6 +183,7 @@ export class HudController {
     this.lastHudLevel = -1;
     this.lastHpPct = -1;
     this.lastHpText = '';
+    this.lastHpCritical = null;
     this.lastClockText = '';
     this.lastOvertime = null;
     this.lastToastVisible = null;
@@ -200,6 +203,7 @@ export class HudController {
     this.lastPreviewFrameIdx = -1;
     this.xpFillEl = null;
     this.xpLabelEl = null;
+    this.hpWrapEl = null;
     this.hpLagEl = null;
     this.hpFillEl = null;
     this.hpTextEl = null;
@@ -484,6 +488,7 @@ export class HudController {
 
     this.xpFillEl = xpFill;
     this.xpLabelEl = xpLabel;
+    this.hpWrapEl = hpWrap;
     this.hpLagEl = hpLag;
     this.hpFillEl = hpFill;
     this.hpTextEl = hpText;
@@ -522,6 +527,11 @@ export class HudController {
     if (this.hpTextEl && hpText !== this.lastHpText) {
       this.lastHpText = hpText;
       this.hpTextEl.textContent = hpText;
+    }
+    const isCritical = p.hp > 0 && p.hp / Math.max(1, p.maxHp) <= 0.25;
+    if (this.hpWrapEl && isCritical !== this.lastHpCritical) {
+      this.lastHpCritical = isCritical;
+      this.hpWrapEl.classList.toggle('hp-critical', isCritical);
     }
 
     if (this.clockEl) {

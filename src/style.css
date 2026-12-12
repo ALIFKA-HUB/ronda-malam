@@ -3,6 +3,8 @@
   --deep-grass: #172a24;
   --wood-bamboo: #6e4c30;
   --lantern-glow: #ffd166;
+  --ember-orange: #ff9f1c;
+  --pale-lantern: #fff3b0;
   --hansip-green: #3fa34d;
   --jamu-gold: #f4a261;
   --kos-blue: #4ea8de;
@@ -213,6 +215,10 @@ body {
 
 .xp-fill.near-full {
   background: var(--lantern-glow);
+  box-shadow:
+    inset 0 -2px 0 var(--jamu-gold),
+    inset 0 2px 0 var(--pale-lantern);
+  animation: xp-pulse 640ms steps(2, end) infinite;
 }
 
 .xp-label {
@@ -246,6 +252,15 @@ body {
   height: 18px;
   position: relative;
   overflow: hidden;
+}
+
+.hp-wrap.hp-critical {
+  border-color: var(--danger-red);
+  animation: hp-critical-pulse 480ms steps(2, end) infinite;
+}
+
+.hp-wrap.hp-critical .hp-text {
+  color: var(--pale-lantern);
 }
 
 .hp-lag {
@@ -340,6 +355,10 @@ body {
   text-align: center;
 }
 
+.wave-toast:not(.hidden) {
+  animation: toast-slide-in 120ms steps(3, end) both;
+}
+
 .hud-right {
   display: flex;
   align-items: center;
@@ -409,6 +428,8 @@ body {
 
 .screen-overlay > .rpg-panel {
   margin: auto 0;
+  animation: rpg-pop-in 120ms steps(3, end) both;
+  transform-origin: center center;
 }
 
 .char-select-panel {
@@ -449,6 +470,7 @@ body {
 }
 
 .char-card {
+  position: relative;
   background: rgba(13, 16, 33, 0.82);
   border: 2px solid var(--panel-border);
   box-shadow: 3px 3px 0 var(--midnight-ink);
@@ -467,7 +489,8 @@ body {
   border-color: var(--lantern-glow);
   background: rgba(35, 43, 78, 0.96);
   box-shadow:
-    inset 0 0 0 2px var(--lantern-glow),
+    inset 2px 2px 0 var(--pale-lantern),
+    inset -2px -2px 0 var(--jamu-gold),
     4px 4px 0 var(--midnight-ink);
 }
 
@@ -590,6 +613,7 @@ body {
 }
 
 .upgrade-card {
+  position: relative;
   background: rgba(13, 16, 33, 0.92);
   border: 2px solid var(--panel-border);
   box-shadow: 3px 3px 0 var(--midnight-ink);
@@ -610,7 +634,43 @@ body {
   outline: none;
   border-color: var(--lantern-glow);
   background: #23294a;
+  box-shadow:
+    inset 2px 2px 0 var(--pale-lantern),
+    inset -2px -2px 0 var(--jamu-gold),
+    4px 4px 0 var(--midnight-ink);
   transform: translateY(-2px);
+}
+
+.char-card.selected::before,
+.char-card.selected::after,
+.upgrade-card:hover::before,
+.upgrade-card:hover::after,
+.upgrade-card:focus-visible::before,
+.upgrade-card:focus-visible::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  animation: corner-shimmer 720ms steps(2, end) infinite;
+}
+
+.char-card.selected::before,
+.upgrade-card:hover::before,
+.upgrade-card:focus-visible::before {
+  top: 3px;
+  left: 3px;
+  border-top: 2px solid var(--pale-lantern);
+  border-left: 2px solid var(--pale-lantern);
+}
+
+.char-card.selected::after,
+.upgrade-card:hover::after,
+.upgrade-card:focus-visible::after {
+  right: 3px;
+  bottom: 3px;
+  border-right: 2px solid var(--lantern-glow);
+  border-bottom: 2px solid var(--lantern-glow);
 }
 
 .card-badges {
@@ -736,6 +796,71 @@ body {
   justify-content: center;
   gap: 8px;
   margin-top: 4px;
+}
+
+/* ================= 16-BIT MICRO-POLISH KEYFRAMES ================= */
+@keyframes rpg-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes corner-shimmer {
+  0%,
+  100% {
+    border-color: var(--pale-lantern);
+  }
+  50% {
+    border-color: var(--ember-orange);
+  }
+}
+
+@keyframes hp-critical-pulse {
+  0%,
+  100% {
+    border-color: var(--danger-red);
+    box-shadow:
+      inset 0 0 0 1px #ff6b77,
+      0 0 0 1px var(--danger-red);
+  }
+  50% {
+    border-color: var(--lantern-glow);
+    box-shadow:
+      inset 0 0 0 1px var(--lantern-glow),
+      0 0 0 1px #ff6b77;
+  }
+}
+
+@keyframes xp-pulse {
+  0%,
+  100% {
+    background: var(--lantern-glow);
+    box-shadow:
+      inset 0 -2px 0 var(--jamu-gold),
+      inset 0 2px 0 var(--pale-lantern);
+  }
+  50% {
+    background: var(--pale-lantern);
+    box-shadow:
+      inset 0 -2px 0 var(--ember-orange),
+      inset 0 2px 0 var(--text-crisp);
+  }
+}
+
+@keyframes toast-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ================= MOBILE PORTRAIT ADAPTATION ================= */
